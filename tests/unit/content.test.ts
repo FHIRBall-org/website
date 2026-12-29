@@ -5,6 +5,27 @@ import { join } from 'path';
 
 const membersDir = join(process.cwd(), 'src/content/members');
 
+/**
+ * Every file under public/ that git tracks, as repo-relative paths.
+ *
+ * Checking the filesystem is not enough for an image. A file can sit on one
+ * person's disk, build fine locally, and still be absent from the deploy,
+ * because Netlify builds from the repository and not from that disk.
+ */
+let trackedPublicCache: Set<string> | null = null;
+function trackedPublicFiles(): Set<string> {
+  if (trackedPublicCache) return trackedPublicCache;
+  trackedPublicCache = new Set(
+    execFileSync('git', ['ls-files', '-z', 'public/'], {
+      cwd: process.cwd(),
+      encoding: 'utf-8',
+    })
+      .split('\0')
+      .filter(Boolean)
+  );
+  return trackedPublicCache;
+}
+
 describe('Member Content', () => {
   const memberFiles = readdirSync(membersDir).filter(f => f.endsWith('.md'));
 
@@ -159,13 +180,22 @@ describe('Member org badges', () => {
       'firely.md',
       'health-samurai.md',
       'healthlx.md',
+      'hike-health.md',
       'onyx.md',
       'trisotech.md',
     ]);
   });
 
   it('lists HL7 FAST Accelerator on exactly these members', () => {
-    expect(carrying('HL7 FAST Accelerator')).toEqual(['aegis.md', 'smile-digital-health.md']);
+    expect(carrying('HL7 FAST Accelerator')).toEqual([
+      'aegis.md',
+      'hike-health.md',
+      'smile-digital-health.md',
+    ]);
+  });
+
+  it('lists HL7 Codex Accelerator on exactly these members', () => {
+    expect(carrying('HL7 Codex Accelerator')).toEqual(['hike-health.md']);
   });
 
   it('stops at the next top-level key instead of reading the block below', () => {
@@ -187,8 +217,9 @@ describe('Member org badges', () => {
     expect(orgLogoNames(frontmatter)).toEqual(['HL7 International']);
   });
 
-  it('points every badge at a logo file that exists', () => {
-    const missing: string[] = [];
+  /** Every badge logo path declared under orgLogos, as `file -> path`. */
+  function badgeLogoPaths(): { file: string; logo: string }[] {
+    const found: { file: string; logo: string }[] = [];
     for (const file of memberFiles) {
       const frontmatter = readFileSync(join(membersDir, file), 'utf-8').split('---')[1];
       const lines = frontmatter.split('\n');
@@ -197,12 +228,28 @@ describe('Member org badges', () => {
       for (let i = start + 1; i < lines.length; i++) {
         if (/^\S/.test(lines[i])) break;
         const match = lines[i].match(/^\s+logo:\s*["']?(.+?)["']?\s*$/);
-        if (match && !existsSync(join(process.cwd(), 'public', match[1]))) {
-          missing.push(`${file} -> ${match[1]}`);
-        }
+        if (match) found.push({ file, logo: match[1] });
       }
     }
+    return found;
+  }
+
+  it('points every badge at a logo file that exists', () => {
+    const missing = badgeLogoPaths()
+      .filter(({ logo }) => !existsSync(join(process.cwd(), 'public', logo)))
+      .map(({ file, logo }) => `${file} -> ${logo}`);
+
     expect(missing).toEqual([]);
+  });
+
+  it('points every badge at a logo file git actually ships', () => {
+    // existsSync passes for a file sitting untracked on one machine, which
+    // then 404s on the deploy. Netlify builds from the repo, so ask git.
+    const notShipped = badgeLogoPaths()
+      .filter(({ logo }) => !trackedPublicFiles().has(join('public', logo)))
+      .map(({ file, logo }) => `${file} -> ${logo}`);
+
+    expect(notShipped).toEqual([]);
   });
 });
 
@@ -229,19 +276,8 @@ describe('Member logo assets', () => {
   });
 
   it('points every member logo at a file git actually ships', () => {
-    // existsSync alone passes for a file sitting untracked on one machine and
-    // missing from the deploy. Netlify builds from the repo, so ask git.
-    const tracked = new Set(
-      execFileSync('git', ['ls-files', '-z', 'public/images/'], {
-        cwd: process.cwd(),
-        encoding: 'utf-8',
-      })
-        .split('\0')
-        .filter(Boolean)
-    );
-
     const notShipped = logosByFile
-      .filter(({ logo }) => !tracked.has(join('public', logo)))
+      .filter(({ logo }) => !trackedPublicFiles().has(join('public', logo)))
       .map(({ file, logo }) => `${file} -> ${logo}`);
 
     expect(notShipped).toEqual([]);

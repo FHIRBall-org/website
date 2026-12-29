@@ -21,6 +21,19 @@ industries:
   - "Health Insurance / Payers"
   - "Hospitals / Hospital Systems / Providers"
   - "Health Information Exchanges & Networks"
+orgLogos:
+  - name: "HL7 International"
+    logo: "/images/org-logos/HL7-IntNoeffects300px.png"
+    url: "https://www.hl7.org"
+    cardBadge: true
+  - name: "HL7 FAST Accelerator"
+    logo: "/images/org-logos/HL7 FAST.png"
+    url: "https://www.hl7.org/fast"
+    cardBadge: true
+  - name: "HL7 Codex Accelerator"
+    logo: "/images/org-logos/HL7-codex.png"
+    url: "https://www.hl7.org/codex"
+    cardBadge: true
 ---
 
 HIKE HEALTH® (Health Information Knowledge Exchange) is a vendor-agnostic healthcare interoperability firm. We don't sell a technology platform. We make the platforms you already have work in the real world, alongside your FHIR® servers, integration engines, EHRs, and claims systems.
