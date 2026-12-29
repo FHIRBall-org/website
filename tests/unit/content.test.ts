@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, existsSync } from 'fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
+import { execFileSync } from 'child_process';
 import { join } from 'path';
 
 const membersDir = join(process.cwd(), 'src/content/members');
@@ -202,5 +203,58 @@ describe('Member org badges', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('Member logo assets', () => {
+  const memberFiles = readdirSync(membersDir).filter((f) => f.endsWith('.md')).sort();
+
+  /** The top-level `logo:` of a member's frontmatter, if it has one. */
+  function memberLogoPath(frontmatter: string): string | null {
+    const line = frontmatter.split('\n').find((l) => /^logo:\s*/.test(l));
+    if (!line) return null;
+    const match = line.match(/^logo:\s*["']?(.+?)["']?\s*$/);
+    return match ? match[1] : null;
+  }
+
+  const logosByFile = memberFiles
+    .map((file) => {
+      const frontmatter = readFileSync(join(membersDir, file), 'utf-8').split('---')[1];
+      return { file, logo: memberLogoPath(frontmatter) };
+    })
+    .filter((entry): entry is { file: string; logo: string } => entry.logo !== null);
+
+  it('finds a logo path in every member file', () => {
+    expect(logosByFile.map((e) => e.file)).toEqual(memberFiles);
+  });
+
+  it('points every member logo at a file git actually ships', () => {
+    // existsSync alone passes for a file sitting untracked on one machine and
+    // missing from the deploy. Netlify builds from the repo, so ask git.
+    const tracked = new Set(
+      execFileSync('git', ['ls-files', '-z', 'public/images/'], {
+        cwd: process.cwd(),
+        encoding: 'utf-8',
+      })
+        .split('\0')
+        .filter(Boolean)
+    );
+
+    const notShipped = logosByFile
+      .filter(({ logo }) => !tracked.has(join('public', logo)))
+      .map(({ file, logo }) => `${file} -> ${logo}`);
+
+    expect(notShipped).toEqual([]);
+  });
+
+  it('keeps every member logo small enough for a 64px card', () => {
+    const oversized: string[] = [];
+    for (const { file, logo } of logosByFile) {
+      const abs = join(process.cwd(), 'public', logo);
+      if (!existsSync(abs)) continue;
+      const bytes = statSync(abs).size;
+      if (bytes > 100_000) oversized.push(`${file} -> ${logo} (${bytes} bytes)`);
+    }
+    expect(oversized).toEqual([]);
   });
 });

@@ -4,26 +4,29 @@ logo: "/images/members/hike-health.png"
 website: "https://hike.health/"
 description: "A vendor-agnostic system integrator specializing in FHIR & IHE-based healthcare interoperability."
 category: "founding"
-location: "USA"
+location: "USA and India"
 phone: "732-470-0235"
 contactName: "Rakesh Mathew"
 email: "rakesh@hike.health"
 linkedin: "https://www.linkedin.com/company/hike-health/"
 serviceAreas:
-  - "EMEA"
-  - "NORAM"
+  - "Global"
 services:
-  - "Custom Software Development"
-  - "FHIR Server"
-  - "FHIR Testing & Validation"
-  - "Consulting / Professional Services"
-  - "Managed Services"
+  - "HIKE Basecamp™ – Interoperability Department as a Service"
+  - "Strategy & Architecture"
+  - "Implementation & Integration"
+  - "Operational Readiness"
+  - "Managed Operations"
 industries:
-  - "Hospitals / Hospital Systems / Providers"
   - "Health Insurance / Payers"
-  - "Specialty Healthcare Providers"
-  - "Residential Care"
-  - "Research Institutions"
+  - "Hospitals / Hospital Systems / Providers"
+  - "Health Information Exchanges & Networks"
 ---
 
-HIKE HEALTH® is a vendor-agnostic system integrator specializing in FHIR & IHE-based healthcare interoperability. We help Payers, Providers, HIEs, and Public Health Agencies meet CMS-9115-F and CMS-0057-F requirements, manage complex data migrations, and optimize clinical data exchange. Our team bridges vendor gaps with standards-based solutions, offering project management, custom applications, privacy/security compliance, and end-to-end solution outsourcing.
+HIKE HEALTH® (Health Information Knowledge Exchange) is a vendor-agnostic healthcare interoperability firm. We don't sell a technology platform. We make the platforms you already have work in the real world, alongside your FHIR® servers, integration engines, EHRs, and claims systems.
+
+Our flagship service, HIKE Basecamp™, is an interoperability department as a service for Payers, Providers, and HIEs. It combines advisory, professional services, and managed operations into one accountable team that can run your entire interoperability program or extend the team you already have, delivered virtually or embedded with your staff.
+
+Basecamp covers strategy and architecture, implementation and integration, operational readiness, and managed operations. We help organizations meet CMS-0057-F, CMS-9115-F, and CMS-0053-F requirements, automate prior authorization, prepare for TEFCA and ONC Cures Act obligations, and turn API readiness into lasting operational maturity.
+
+With offices in the United States and India, HIKE HEALTH serves clients globally.
