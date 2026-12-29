@@ -178,14 +178,111 @@ All uploaded images are stored in `public/images/` in the repository.
 
 ## 7. Deployments
 
-The site auto-deploys every time content is merged to the `main` branch.
+### The two environments
+
+Netlify builds this repository into two separate websites. Which one you get depends entirely on which branch a change lands on.
+
+| Environment | Branch | Address | What it is for |
+|---|---|---|---|
+| Staging | `staging` | <https://staging--fhirball.netlify.app> | A private copy for checking changes before the public sees them |
+| Production | `main` | <https://fhirball.org> | The live public site |
+
+Netlify rebuilds an environment only when its branch receives a new commit. A change saved on someone's laptop, or sitting in a branch nobody pushed, appears on neither site. Production is also reachable at <https://fhirball.netlify.app>, which serves the same build as fhirball.org.
+
+The two are genuinely independent, and they drift apart on purpose. Whenever work has been pushed to `staging` but not yet to `main`, staging shows the newer content and fhirball.org keeps showing the old until the change is promoted. That gap is the point of having staging at all.
+
+### Where CMS edits go
+
+Content published through the CMS at `/admin` goes **straight to production**, not to staging. The CMS is configured with `branch: main` in `public/admin/config.yml`, so when you move an article or event to **Ready** and publish it, the change lands on `main` and the public site rebuilds within a minute or two.
+
+Staging is therefore a developer path, not a CMS path. There is no way to preview a CMS article on staging without a developer moving it there. If you want a second pair of eyes on an article before the public sees it, use the editorial workflow's **In Review** state (section 5) rather than staging.
+
+### Deploying to staging
+
+This is a developer task and runs on your own machine, in a clone of the repository.
+
+Push the `staging` branch. That single push is the whole trigger.
+
+```bash
+git push origin staging
+```
+
+If you are working on a different branch and want its current state on staging, push your branch onto `staging` without switching branches:
+
+```bash
+git push origin HEAD:staging
+```
+
+Netlify only rebuilds when it receives a new commit, so if you need to force a rebuild without changing any content, make an empty commit first:
+
+```bash
+git commit --allow-empty -m "chore: trigger staging deployment" && git push origin staging
+```
+
+Then open <https://staging--fhirball.netlify.app> and check the pages you changed. Allow a minute or two for the build.
+
+Looking at the page in a browser can mislead you, because a stale copy may still be cached. To be certain the new build is live, search the page for wording that exists only in your change. The pattern is:
+
+```bash
+curl -sL https://staging--fhirball.netlify.app/PATH/ | grep -c "SOME NEW WORDING"
+```
+
+Worked example, for a change that rewrote the HIKE HEALTH profile to mention its Basecamp service:
+
+```bash
+curl -sL https://staging--fhirball.netlify.app/members/hike-health/ | grep -c "HIKE Basecamp"
+```
+
+A count of `0` means the old build is still being served, so wait and run it again. Any number above `0` means your change is live.
+
+Keep the `-L`, which tells `curl` to follow redirects, and keep the trailing slash on the page path. Dropping the slash makes the site answer with a redirect instead of the page, and without `-L` the count then comes back `0` even though the change is live. That failure looks identical to a deploy that never happened:
+
+This one reports `0` and is misleading, because the slash is missing and `-L` is absent:
+
+```bash
+curl -s https://staging--fhirball.netlify.app/members/hike-health | grep -c "HIKE Basecamp"
+```
+
+This one reports the true count:
+
+```bash
+curl -sL https://staging--fhirball.netlify.app/members/hike-health/ | grep -c "HIKE Basecamp"
+```
+
+### Promoting staging to production
+
+Once staging looks right, production gets the same commits. Because `main` and `staging` share history, this is a fast-forward: no merge commit, and production ends up with the exact build that was reviewed on staging.
+
+First confirm there is nothing on `main` that is missing from `staging`, which would mean the two have diverged and need a real merge:
+
+```bash
+git fetch origin && git rev-list --left-right --count origin/main...staging
+```
+
+The output is two numbers separated by a tab. The left number counts commits that exist only on `main`. It must be `0`. The right number counts the commits about to be promoted. A left number above `0` means somebody committed to `main` directly, most likely through the CMS, and a developer needs to reconcile the branches before promoting.
+
+With a left number of `0`, promote:
+
+```bash
+git push origin staging:main
+```
+
+Then confirm production actually rebuilt, using the same wording check against the live domain:
+
+```bash
+curl -sL https://fhirball.org/members/hike-health/ | grep -c "HIKE Basecamp"
+```
+
+Do not treat the Netlify dashboard alone as confirmation. A **Published** row tells you a build finished, not that the public page changed. The wording check above is what proves it.
 
 ### Checking deploy status
 
 1. Log in to [app.netlify.com](https://app.netlify.com).
-2. Open the FHIRBall site.
+2. Open the FHIRBall site, named **fhirball**.
 3. Click **Deploys** in the left sidebar.
 4. The most recent deploy is at the top. Status indicators: **Published** (success), **Failed** (error), **Building** (in progress).
+
+Staging and production builds share this one list. Each row names the branch it came from, so a row labeled `staging` is a staging build and a row labeled `main`, usually also marked **Production**, is the live site. Reading the branch label matters: a green **Published** row only tells you that *some* environment built, not that the public site changed.
 
 ### Deploy failed — what to do
 
@@ -207,6 +304,8 @@ The following tasks are not managed through the CMS and require a code change:
 | Task | Why |
 |---|---|
 | Adding or editing **member profiles** | Members are managed as Markdown files in `src/content/members/` with logos in `public/images/members/`. No CMS editor for these. |
+| Deploying to **staging** | Requires pushing the `staging` branch from a clone of the repository. The CMS only publishes to `main`. See section 7. |
+| Promoting **staging to production** | Requires `git push origin staging:main`. See section 7. |
 | Changing the site **layout, navigation, or styling** | Requires editing Astro components and Tailwind CSS. |
 | Adding a new **CMS collection or field** | Requires updating both `public/admin/config.yml` and `src/content.config.ts`. |
 | Adding a **new page** | Requires a new file in `src/pages/`. |
