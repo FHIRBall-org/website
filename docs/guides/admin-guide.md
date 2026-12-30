@@ -304,6 +304,7 @@ The following tasks are not managed through the CMS and require a code change:
 | Task | Why |
 |---|---|
 | Adding or editing **member profiles** | Members are managed as Markdown files in `src/content/members/` with logos in `public/images/members/`. No CMS editor for these. |
+| Adding or changing **org badges** on a member | Badges are defined inside the member's own Markdown file and their logos live in `public/images/org-logos/`. No CMS editor for these. See *Org badges* below. |
 | Deploying to **staging** | Requires pushing the `staging` branch from a clone of the repository. The CMS only publishes to `main`. See section 7. |
 | Promoting **staging to production** | Requires `git push origin staging:main`. See section 7. |
 | Changing the site **layout, navigation, or styling** | Requires editing Astro components and Tailwind CSS. |
@@ -312,5 +313,50 @@ The following tasks are not managed through the CMS and require a code change:
 | Changing **form fields** on the contact form | Fields must stay in sync between `src/pages/index.astro` and `public/form.html`. |
 | Netlify **environment variables or build settings** | Managed in Netlify dashboard or `netlify.toml`. |
 | Adding more than **5 CMS users** | The Netlify free tier limit. Upgrading the Netlify plan is required. |
+
+### Org badges
+
+An org badge is the small logo-and-name chip that says which standards bodies a member belongs to. On a member's own page they appear under a heading that reads **Member of**. Smaller versions appear on the member tiles on the homepage and on the members list.
+
+Badges are not a separate file or a CMS collection. Each one is an entry under `orgLogos:` in that member's Markdown file in `src/content/members/`. Adding a badge to a member means editing that member's file and nothing else.
+
+A single entry looks like this, taken from `src/content/members/aegis.md`:
+
+```yaml
+orgLogos:
+  - name: "HL7 FAST Accelerator"
+    shortName: "FAST Accelerator"
+    logo: "/images/org-logos/HL7 FAST.png"
+    url: "https://www.hl7.org/fast"
+    cardBadge: true
+```
+
+The fields mean the following.
+
+- `name` is the full official name of the organization. It is required. It is also the text a screen reader announces for the logo, so it should stay complete even when the badge displays something shorter.
+- `shortName` is optional. When it is present, it is the text a reader sees beside the logo. It exists because several of these logos already spell the brand out, so without it the badge reads "DA VINCI" in the picture and "HL7 Da Vinci Accelerator" in words right next to it. Leave `shortName` out when the logo does not repeat the name, as with HL7 International.
+- `logo` is the path to the image, which must already exist in `public/images/org-logos/`.
+- `url` is where the badge links to. Confirm it opens the page you intend before committing it. The HL7 accelerator pages do not all follow one pattern: FAST is at `https://www.hl7.org/fast` and CodeX is at `https://www.hl7.org/codex`, but Da Vinci is at `https://www.hl7.org/about/davinci/`, and `https://www.hl7.org/davinci` returns a "not found" page.
+- `cardBadge` decides whether the badge appears on the homepage tiles. Be aware that the members list at `/members` currently shows every badge whether or not this is set. Every badge in the site sets it to `true` today, so the difference is not visible, but it is there.
+
+All three places that show badges render from one component, `src/components/OrgBadges.astro`. Change the look there and every page follows. Earlier the markup was copied into three files and the copies drifted apart, which is why they were combined.
+
+Two tests in `tests/unit/content.test.ts` list, by name, exactly which members carry each badge. Adding a badge to a member will make the matching test fail until that member is added to the list. That failure is the test doing its job, not a problem with your change: update the list to match.
+
+### Images added by a developer
+
+Images uploaded through the CMS are committed for you, so this section does not apply to them. It applies to images a developer copies into `public/images/` by hand, such as a member logo or an org badge logo.
+
+Copying the file into the folder is not enough. The file must also be committed to git. Netlify builds the site from the repository, not from anyone's laptop, so a file that exists only on your machine is simply absent once the site is built. The page then serves a broken image.
+
+This is worth spelling out because nothing local warns you. `npm run build` succeeds, the dev server shows the image correctly, and the tests pass. The first sign of trouble is a broken image on the deployed site. To check before pushing, ask git whether it knows the file:
+
+```bash
+git ls-files public/images/org-logos/
+```
+
+If the file you just added is missing from that list, commit it. The tests now make the same check for both member logos and badge logos, so an uncommitted image fails the test suite rather than reaching a deploy.
+
+Member logos have a size limit the tests enforce: anything over 100,000 bytes (roughly 100 KB) fails. This is stricter than the 500 KB guideline in section 6, which covers article and event images uploaded through the CMS. Logos are small on screen, so a full-resolution original is wasted bytes on every visitor's page load. Resize before committing. For comparison, the largest member logo in the site today is about 27 KB.
 
 For any of these, open a GitHub issue or contact the development team.

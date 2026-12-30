@@ -182,6 +182,7 @@ describe('Member org badges', () => {
       'healthlx.md',
       'hike-health.md',
       'onyx.md',
+      'smile-digital-health.md',
       'trisotech.md',
     ]);
   });

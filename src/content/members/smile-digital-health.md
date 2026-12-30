@@ -34,6 +34,10 @@ industries:
   - "Medical Devices / Equipment / IoT"
   - "Health IT Vendors"
 orgLogos:
+  - name: "HL7 International"
+    logo: "/images/org-logos/HL7-IntNoeffects300px.png"
+    url: "https://www.hl7.org"
+    cardBadge: true
   - name: "HL7 FAST Accelerator"
     shortName: "FAST Accelerator"
     logo: "/images/org-logos/HL7 FAST.png"
