@@ -26,9 +26,9 @@ orgLogos:
     logo: "/images/org-logos/HL7-IntNoeffects300px.png"
     url: "https://www.hl7.org"
     cardBadge: true
-  - name: "HL7 FAST Accelerator"
-    logo: "/images/org-logos/HL7 FAST.png"
-    url: "https://www.hl7.org/fast"
+  - name: "HL7 Da Vinci Accelerator"
+    logo: "/images/org-logos/HL7 Davinci.png"
+    url: "https://www.hl7.org/about/davinci/"
     cardBadge: true
   - name: "HL7 Codex Accelerator"
     logo: "/images/org-logos/HL7-codex.png"

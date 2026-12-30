@@ -187,11 +187,11 @@ describe('Member org badges', () => {
   });
 
   it('lists HL7 FAST Accelerator on exactly these members', () => {
-    expect(carrying('HL7 FAST Accelerator')).toEqual([
-      'aegis.md',
-      'hike-health.md',
-      'smile-digital-health.md',
-    ]);
+    expect(carrying('HL7 FAST Accelerator')).toEqual(['aegis.md', 'smile-digital-health.md']);
+  });
+
+  it('lists HL7 Da Vinci Accelerator on exactly these members', () => {
+    expect(carrying('HL7 Da Vinci Accelerator')).toEqual(['hike-health.md']);
   });
 
   it('lists HL7 Codex Accelerator on exactly these members', () => {
