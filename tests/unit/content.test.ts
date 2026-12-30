@@ -295,3 +295,39 @@ describe('Member logo assets', () => {
     expect(oversized).toEqual([]);
   });
 });
+
+/*
+  The compact badge strips on the homepage tiles and on the members list
+  must hide the same badges. Both are tile strips for the same member, so a
+  badge marked cardBadge: false belongs on neither.
+
+  This reads the source rather than the rendered page on purpose. Every
+  badge in the content sets cardBadge to true, so both strips look identical
+  whether or not they filter, and a rendered comparison would pass today no
+  matter which way the code went. Checking the call sites fails the moment
+  one of them stops filtering, which is the drift worth catching. The
+  behaviour itself was confirmed by hand: with one badge set to false, both
+  strips dropped it and the member's own page still showed it.
+*/
+describe('Compact badge strips', () => {
+  const tileSurfaces = [
+    'src/components/MemberCard.astro',
+    'src/pages/index.astro',
+  ];
+
+  it('filters on cardBadge everywhere a tile strip is rendered', () => {
+    const notFiltering: string[] = [];
+    for (const file of tileSurfaces) {
+      const src = readFileSync(join(process.cwd(), file), 'utf-8');
+      const call = src.slice(src.indexOf('<OrgBadges'));
+      if (!/cardBadgeOnly=\{true\}/.test(call)) notFiltering.push(file);
+    }
+    expect(notFiltering).toEqual([]);
+  });
+
+  it('shows every badge on the member detail page', () => {
+    const src = readFileSync(join(process.cwd(), 'src/pages/members/[slug].astro'), 'utf-8');
+    const call = src.slice(src.indexOf('<OrgBadges'));
+    expect(call).not.toMatch(/cardBadgeOnly/);
+  });
+});

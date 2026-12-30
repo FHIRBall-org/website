@@ -46,9 +46,17 @@ const { name, logo, slug, description, content, orgLogos = [] } = Astro.props;
     </div>
   </div>
   {orgLogos.length > 0 && (
+    /*
+      cardBadgeOnly matches the homepage tiles. Both are compact tile
+      strips, so a badge hidden on one must be hidden on the other.
+      Without it this card showed every badge while the homepage filtered,
+      so the first badge set to cardBadge: false would have appeared here
+      and not there.
+    */
     <OrgBadges
       orgLogos={orgLogos}
       size="md"
+      cardBadgeOnly={true}
       class="member-org-logos mt-4 pt-3 border-t border-border"
     />
   )}

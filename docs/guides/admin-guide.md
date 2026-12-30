@@ -337,7 +337,7 @@ The fields mean the following.
 - `shortName` is optional. When it is present, it is the text a reader sees beside the logo. It exists because several of these logos already spell the brand out, so without it the badge reads "DA VINCI" in the picture and "HL7 Da Vinci Accelerator" in words right next to it. Leave `shortName` out when the logo does not repeat the name, as with HL7 International.
 - `logo` is the path to the image, which must already exist in `public/images/org-logos/`.
 - `url` is where the badge links to. Confirm it opens the page you intend before committing it. The HL7 accelerator pages do not all follow one pattern: FAST is at `https://www.hl7.org/fast` and CodeX is at `https://www.hl7.org/codex`, but Da Vinci is at `https://www.hl7.org/about/davinci/`, and `https://www.hl7.org/davinci` returns a "not found" page.
-- `cardBadge` decides whether the badge appears on the homepage tiles. Be aware that the members list at `/members` currently shows every badge whether or not this is set. Every badge in the site sets it to `true` today, so the difference is not visible, but it is there.
+- `cardBadge` decides whether the badge appears on the compact strips, which are the member tiles on the homepage and the cards on the members list. Set it to `false` to keep a badge off both of those while still showing it on the member's own page, which always lists every badge. Every badge in the site sets it to `true` today.
 
 All three places that show badges render from one component, `src/components/OrgBadges.astro`. Change the look there and every page follows. Earlier the markup was copied into three files and the copies drifted apart, which is why they were combined.
 
