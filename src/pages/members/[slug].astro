@@ -130,9 +130,19 @@ const hasServiceTable = data.services.some((s: string | { name: string; descript
                 href={org.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 bg-white border border-border rounded-md px-2.5 py-1.5 text-xs font-bold shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
+                class="inline-flex items-center gap-2.5 bg-white border border-border rounded-md px-3 py-2 text-xs font-bold shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
               >
-                <img src={org.logo} alt={org.name} class="h-5 w-auto object-contain" />
+                {/*
+                  Fixed box, not a bare height. These logos range from roughly
+                  1.6:1 to 4:1, so sizing by height alone gave one mark 2.5
+                  times the width of another and left the squarer ones too
+                  small to read. The box gives every logo the same space and
+                  object-contain fits it without distortion.
+                */}
+                <span class="flex items-center justify-center shrink-0 w-24 h-7">
+                  <img src={org.logo} alt={org.name} class="max-w-full max-h-full object-contain" />
+                </span>
+                <span class="w-px h-5 bg-border shrink-0" aria-hidden="true"></span>
                 <span>{org.name}</span>
               </a>
             ))}
