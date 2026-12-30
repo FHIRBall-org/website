@@ -113,6 +113,48 @@ test.describe('Member Detail Page', () => {
     ]);
   });
 
+  // The badge markup used to be copied into three files, and they drifted:
+  // the detail page showed short labels while the two tile strips still
+  // showed the long ones. They share one component now, so the same badge
+  // must read the same way wherever it appears.
+  test('should label a badge the same on every page it appears', async ({ page }) => {
+    const labelsFor = async (url: string, selector: string) => {
+      await page.goto(url);
+      const strip = page.locator(selector).filter({ hasText: 'CodeX' }).first();
+      await expect(strip).toBeVisible();
+      return (await strip.innerText()).split('\n').map((s) => s.trim()).filter(Boolean);
+    };
+
+    const detail = await labelsFor('/members/hike-health', '.member-of-section > div');
+    const list = await labelsFor('/members', '.member-org-logos');
+    const home = await labelsFor('/', '.org-badge-strip');
+
+    const expected = ['HL7 International', 'Da Vinci Accelerator', 'CodeX Accelerator'];
+    expect(detail, 'member detail page').toEqual(expected);
+    expect(list, 'members list card').toEqual(expected);
+    expect(home, 'homepage tile').toEqual(expected);
+  });
+
+  // The homepage strip sits inside the tile's own link. A link inside a link
+  // is invalid HTML and browsers drop the outer one, which would stop the
+  // whole tile from opening.
+  //
+  // Do not test this by counting `a a`. The parser repairs the nesting as it
+  // reads the page, so by the time the DOM exists there is nothing nested to
+  // find and the count is always zero. Checking the strip's own contents is
+  // what actually catches it: that assertion was confirmed to fail, reporting
+  // 3 links, when the strip was switched back to rendering anchors.
+  test('should not nest a link inside the homepage card link', async ({ page }) => {
+    await page.goto('/');
+    const strip = page.locator('.org-badge-strip').first();
+    await expect(strip).toBeVisible();
+    expect(await strip.locator('a').count(), 'badge strip must use spans here').toBe(0);
+    expect(
+      await strip.locator('xpath=ancestor::a').count(),
+      'strip should still sit inside the card link'
+    ).toBeGreaterThan(0);
+  });
+
   test('should keep org badges on one line on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/members/hike-health');

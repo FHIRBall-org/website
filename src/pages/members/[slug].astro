@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrgBadges from '../../components/OrgBadges.astro';
 
 export async function getStaticPaths() {
   const members = await getCollection('members');
@@ -124,29 +125,7 @@ const hasServiceTable = data.services.some((s: string | { name: string; descript
       {data.orgLogos.length > 0 && (
         <div class="member-of-section mt-4">
           <p class="text-xs font-bold uppercase tracking-widest text-text-light mb-2">Member of</p>
-          <div class="flex flex-wrap gap-2">
-            {data.orgLogos.map((org: { name: string; shortName?: string; logo: string; url: string }) => (
-              <a
-                href={org.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2.5 bg-white border border-border rounded-md px-3 py-2 text-xs font-bold shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
-              >
-                {/*
-                  Fixed box, not a bare height. These logos range from roughly
-                  1.6:1 to 4:1, so sizing by height alone gave one mark 2.5
-                  times the width of another and left the squarer ones too
-                  small to read. The box gives every logo the same space and
-                  object-contain fits it without distortion.
-                */}
-                <span class="flex items-center justify-center shrink-0 w-24 h-7">
-                  <img src={org.logo} alt={org.name} class="max-w-full max-h-full object-contain" />
-                </span>
-                <span class="w-px h-5 bg-border shrink-0" aria-hidden="true"></span>
-                <span>{org.shortName ?? org.name}</span>
-              </a>
-            ))}
-          </div>
+          <OrgBadges orgLogos={data.orgLogos} size="lg" />
         </div>
       )}
 

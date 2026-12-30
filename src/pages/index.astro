@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import OrgBadges from '../components/OrgBadges.astro';
 
 const members = await getCollection('members');
 const sortedMembers = members.sort((a, b) =>
@@ -83,15 +84,21 @@ const sortedMembers = members.sort((a, b) =>
             </div>
             {member.data.orgLogos.filter(o => o.cardBadge).length > 0 && (
               <div
-                class="org-badge-strip px-3 py-2 border-t flex items-center justify-center gap-2"
+                class="org-badge-strip px-3 py-2 border-t"
                 style="background: #fef9f0;"
               >
-                {member.data.orgLogos.filter(o => o.cardBadge).map(org => (
-                  <span class="inline-flex items-center gap-1 bg-white border border-[#ddd] rounded px-1.5 py-0.5 text-[9px] font-bold shadow-sm">
-                    <img src={org.logo} alt={org.name} class="h-3 w-auto object-contain" />
-                    <span>{org.name}</span>
-                  </span>
-                ))}
+                {/*
+                  interactive={false} because this strip sits inside the card's
+                  own link. A link inside a link is invalid HTML and browsers
+                  drop the outer one, which would break the whole tile.
+                */}
+                <OrgBadges
+                  orgLogos={member.data.orgLogos}
+                  size="sm"
+                  cardBadgeOnly={true}
+                  interactive={false}
+                  class="justify-center"
+                />
               </div>
             )}
           </a>

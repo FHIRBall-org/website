@@ -1,0 +1,77 @@
+---
+export interface OrgLogo {
+  name: string;
+  shortName?: string;
+  logo: string;
+  url: string;
+  cardBadge?: boolean;
+}
+
+interface Props {
+  orgLogos: OrgLogo[];
+  /** lg on the member detail page, md on member cards, sm on homepage tiles. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Show only badges marked cardBadge, for the compact tile strips. */
+  cardBadgeOnly?: boolean;
+  /**
+   * Render each badge as a link. Must be false anywhere the strip already
+   * sits inside a link, because a link inside a link is invalid HTML and
+   * browsers silently break the outer one.
+   */
+  interactive?: boolean;
+  class?: string;
+}
+
+const {
+  orgLogos,
+  size = 'lg',
+  cardBadgeOnly = false,
+  interactive = true,
+  class: className = '',
+} = Astro.props;
+
+const shown = cardBadgeOnly ? orgLogos.filter((o) => o.cardBadge) : orgLogos;
+
+/*
+  Each logo gets a fixed box rather than a bare height. These marks run from
+  about 1.6:1 to 4:1, so sizing by height alone gave one logo two and a half
+  times the width of another and left the squarer ones too small to read.
+  object-contain fits each mark inside its box without distorting it.
+
+  The boxes hold roughly the same 3.4:1 shape at all three sizes, so the
+  scales stay in proportion to one another.
+*/
+const styles = {
+  sm: { box: 'w-10 h-3', chip: 'gap-1 px-1.5 py-0.5 text-[9px] rounded', divider: false },
+  md: { box: 'w-14 h-4', chip: 'gap-1.5 px-2 py-1 text-xs rounded', divider: false },
+  lg: { box: 'w-24 h-7', chip: 'gap-2.5 px-3 py-2 text-xs rounded-md', divider: true },
+} as const;
+
+const s = styles[size];
+const Tag = interactive ? 'a' : 'span';
+const weight = size === 'lg' ? 'font-bold' : 'font-semibold';
+---
+
+{shown.length > 0 && (
+  <div class={`flex flex-wrap gap-2 ${className}`}>
+    {shown.map((org) => (
+      <Tag
+        {...(interactive
+          ? { href: org.url, target: '_blank', rel: 'noopener noreferrer' }
+          : {})}
+        class={`inline-flex items-center bg-white border border-border shadow-sm whitespace-nowrap ${s.chip} ${weight} ${interactive ? 'hover:shadow-md transition-shadow' : ''}`}
+      >
+        <span class={`flex items-center justify-center shrink-0 ${s.box}`}>
+          {/*
+            alt carries the full official name even when the badge shows a
+            short label, so a screen reader still hears "HL7 Da Vinci
+            Accelerator" while the eye sees "Da Vinci Accelerator".
+          */}
+          <img src={org.logo} alt={org.name} class="max-w-full max-h-full object-contain" />
+        </span>
+        {s.divider && <span class="w-px h-5 bg-border shrink-0" aria-hidden="true"></span>}
+        <span>{org.shortName ?? org.name}</span>
+      </Tag>
+    ))}
+  </div>
+)}
