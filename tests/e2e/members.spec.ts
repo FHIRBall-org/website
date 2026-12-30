@@ -86,6 +86,33 @@ test.describe('Member Detail Page', () => {
     }
   });
 
+  // The badge shows shortName when the content sets one, because the logo
+  // already spells the brand out. `name` stays the full official name and is
+  // what the image description announces, so the long form is still there for
+  // anyone using a screen reader.
+  test('should show the short label but keep the full name for screen readers', async ({
+    page,
+  }) => {
+    await page.goto('/members/hike-health');
+    const badges = page.locator('.member-of-section > div').last().locator('a');
+
+    const shown: string[] = [];
+    const announced: string[] = [];
+    for (let i = 0; i < (await badges.count()); i++) {
+      shown.push((await badges.nth(i).innerText()).trim());
+      announced.push((await badges.nth(i).locator('img').getAttribute('alt')) ?? '');
+    }
+
+    // Da Vinci and CodeX set a short label; HL7 International does not and
+    // must fall back to its full name.
+    expect(shown).toEqual(['HL7 International', 'Da Vinci Accelerator', 'CodeX Accelerator']);
+    expect(announced).toEqual([
+      'HL7 International',
+      'HL7 Da Vinci Accelerator',
+      'HL7 Codex Accelerator',
+    ]);
+  });
+
   test('should keep org badges on one line on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/members/hike-health');

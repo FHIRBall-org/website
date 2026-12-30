@@ -33,6 +33,7 @@ orgLogos:
     url: "https://www.hl7.org"
     cardBadge: true
   - name: "HL7 FAST Accelerator"
+    shortName: "FAST Accelerator"
     logo: "/images/org-logos/HL7 FAST.png"
     url: "https://www.hl7.org/fast"
     cardBadge: true

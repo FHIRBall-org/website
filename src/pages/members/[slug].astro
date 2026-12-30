@@ -125,7 +125,7 @@ const hasServiceTable = data.services.some((s: string | { name: string; descript
         <div class="member-of-section mt-4">
           <p class="text-xs font-bold uppercase tracking-widest text-text-light mb-2">Member of</p>
           <div class="flex flex-wrap gap-2">
-            {data.orgLogos.map((org: { name: string; logo: string; url: string }) => (
+            {data.orgLogos.map((org: { name: string; shortName?: string; logo: string; url: string }) => (
               <a
                 href={org.url}
                 target="_blank"
@@ -143,7 +143,7 @@ const hasServiceTable = data.services.some((s: string | { name: string; descript
                   <img src={org.logo} alt={org.name} class="max-w-full max-h-full object-contain" />
                 </span>
                 <span class="w-px h-5 bg-border shrink-0" aria-hidden="true"></span>
-                <span>{org.name}</span>
+                <span>{org.shortName ?? org.name}</span>
               </a>
             ))}
           </div>

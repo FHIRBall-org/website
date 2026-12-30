@@ -27,10 +27,12 @@ orgLogos:
     url: "https://www.hl7.org"
     cardBadge: true
   - name: "HL7 Da Vinci Accelerator"
+    shortName: "Da Vinci Accelerator"
     logo: "/images/org-logos/HL7 Davinci.png"
     url: "https://www.hl7.org/about/davinci/"
     cardBadge: true
   - name: "HL7 Codex Accelerator"
+    shortName: "CodeX Accelerator"
     logo: "/images/org-logos/HL7-codex.png"
     url: "https://www.hl7.org/codex"
     cardBadge: true

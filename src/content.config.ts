@@ -32,6 +32,11 @@ const members = defineCollection({
     orgLogos: z.array(
       z.object({
         name: z.string(),
+        // Shown beside the logo when the logo already spells the brand out,
+        // so the badge does not read "DA VINCI  HL7 Da Vinci Accelerator".
+        // `name` stays the full official name and is what the image
+        // description announces, so nothing is lost for screen readers.
+        shortName: z.string().optional(),
         logo: z.string(),
         url: z.string().url(),
         cardBadge: z.boolean().default(false),
